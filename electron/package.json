@@ -1,0 +1,20 @@
+{
+  "name": "idol0-electron",
+  "private": true,
+  "version": "0.1.0",
+  "description": "idol0 桌面应用的 Electron 主进程",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "electron dist/main.js",
+    "test": "vitest",
+    "test:run": "vitest --run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "electron": "^33.2.1",
+    "typescript": "~5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

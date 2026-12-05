@@ -1,0 +1,361 @@
+Pager usage is off.
+Null display is "(null)".
+==== 0. 环境 ====
+                                                          pg_version                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 17.11 (Debian 17.11-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+(1 row)
+
+ extname  | extversion 
+----------+------------
+ pg_jieba | 1.1.1
+ vector   | 0.8.7
+(2 rows)
+
+ cfgname  
+----------
+ jiebacfg
+ jiebahmm
+ jiebamp
+ jiebaqry
+(4 rows)
+
+
+==== 1. 中文词语分词（jiebacfg）====
+                        tsv_zh_1                         
+---------------------------------------------------------
+ '使用':2 '做':5 '向量':3 '数据库':4 '检索':7 '知识库':6
+(1 row)
+
+              tsv_zh_2               
+-------------------------------------
+ '状态':4 '管理':5 '组件':1 '通信':2
+(1 row)
+
+                   tsv_zh_3                   
+----------------------------------------------
+ '增强':6 '检索':5 '模型':3 '生成':7 '语言':2
+(1 row)
+
+
+==== 2. 英文技术标识符：整词保留 / 是否被拆分 ====
+    input    |       tsv       
+-------------+-----------------
+ defineProps | 'defineprops':1
+(1 row)
+
+    input    |       tsv       
+-------------+-----------------
+ ipcRenderer | 'ipcrenderer':1
+(1 row)
+
+  input  |     tsv     
+---------+-------------
+ v-model | 'v-model':1
+(1 row)
+
+ input |     tsv     
+-------+-------------
+ a.b.c | 'b':3 'c':5
+(1 row)
+
+                                                                                        tsv_sentence                                                                                         
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ' ':5,7,12,14,21,23,27,33 'b':30 'c':32 'defineprops':13 'ipcrenderer':22 'v-model':6 '中':3 '主':18 '使用':4 '声明':15 '属性':16 '引用':26 '组件':2 '绑定':8 '路径':34 '进程':19 '通信':24
+(1 row)
+
+
+==== 3. 大小写：是否统一小写 ====
+                                        tsv_mixed_case                                        
+----------------------------------------------------------------------------------------------
+ ' ':2,4,6,8 'browserwindow':5 'defineprops':1 'ipcrenderer':3 'langgraph':7 'model':11 'v':9
+(1 row)
+
+ all_lexemes_lowercase 
+-----------------------
+ t
+(1 row)
+
+
+==== 4. 词元类型明细（ts_debug，辅助判断拆分来源）====
+ alias |    token    |    lexemes    
+-------+-------------+---------------
+ eng   | v-model     | {v-model}
+ x     |             | {" "}
+ eng   | defineProps | {defineprops}
+ x     |             | {" "}
+ eng   | ipcRenderer | {ipcrenderer}
+ x     |             | {" "}
+ x     | a           | {}
+ x     | .           | {}
+ x     | b           | {b}
+ x     | .           | {}
+ x     | c           | {c}
+(11 rows)
+
+
+==== 5. jieba_user.dict 是否生效 ====
+ input |   tsv    
+-------+----------
+ v-if  | 'v-if':1
+(1 row)
+
+ input |    tsv    
+-------+-----------
+ v-for | 'v-for':1
+(1 row)
+
+ input  |    tsv     
+--------+------------
+ v-bind | 'v-bind':1
+(1 row)
+
+ input  |    tsv     
+--------+------------
+ v-slot | 'v-slot':1
+(1 row)
+
+     input     |        tsv        
+---------------+-------------------
+ contextBridge | 'contextbridge':1
+(1 row)
+
+   input   |      tsv      
+-----------+---------------
+ LangGraph | 'langgraph':1
+(1 row)
+
+  input  |     tsv     
+---------+-------------
+ ipcMain | 'ipcmain':1
+(1 row)
+
+       input        |      tsv      
+--------------------+---------------
+ v-foo-bar (词典外) | 'foo':3 'v':1
+(1 row)
+
+         input         |      tsv      
+-----------------------+---------------
+ my-component (词典外) | 'component':3
+(1 row)
+
+                 tsv_dict_in_zh                  
+-------------------------------------------------
+ 'v-model':2 '使用':1 '双向':4 '实现':3 '绑定':5
+(1 row)
+
+                  tsv_dict_in_zh_spaced                  
+---------------------------------------------------------
+ ' ':2,4 'v-model':3 '使用':1 '双向':6 '实现':5 '绑定':7
+(1 row)
+
+
+==== 6. 查询侧：to_tsquery / plainto_tsquery 行为 ====
+ plainto_vmodel 
+----------------
+ 'v-model'
+(1 row)
+
+ plainto_defineprops 
+---------------------
+ 'defineprops'
+(1 row)
+
+            tsquery_literal_simple             
+-----------------------------------------------
+ 'v-model' <-> 'v' <-> 'model' | 'defineprops'
+(1 row)
+
+ zh_term_match 
+---------------
+ t
+(1 row)
+
+
+==== 7. 应用侧标识符词项方案可行性（tsvector 字面量拼接）====
+                           tsv_combined                            
+-------------------------------------------------------------------
+ ' ':5 'a.b.c':15 'v-model':9,23 '中':3 '使用':4 '组件':2 '绑定':6
+(1 row)
+
+ hyphen_term_match 
+-------------------
+ f
+(1 row)
+
+ dot_term_match 
+----------------
+ t
+(1 row)
+
+ lexeme  | tf 
+---------+----
+         |  1
+ a.b.c   |  1
+ v-model |  2
+ 中      |  1
+ 使用    |  1
+ 组件    |  1
+ 绑定    |  1
+(7 rows)
+
+
+==== 7b. 查询侧：用 ::tsquery 直接转换（不经过解析器，设计 SQL 中 $5::tsquery 的实际形态）====
+            tsquery_cast            
+------------------------------------
+ 'v-model' | 'defineprops' | '组件'
+(1 row)
+
+ hyphen_term_match_cast 
+------------------------
+ t
+(1 row)
+
+ dot_term_match_cast 
+---------------------
+ t
+(1 row)
+
+ oov_hyphen_match_cast 
+-----------------------
+ t
+(1 row)
+
+
+==== 7c. 空白词项污染：jiebacfg 会把空白产出为词项，以及用 ts_delete 剔除 ====
+                         tsv_whitespace                          
+-----------------------------------------------------------------
+ '       ':4 '                                                  +
+ ':2 ' ':6,7 '末尾':8 '标点':10 '第一行':1 '第三行':5 '第二行':3
+(1 row)
+
+         tsv_after_ts_delete         
+-------------------------------------
+ '状态':5 '管理':7 '组件':1 '通信':3
+(1 row)
+
+ lexeme | tf 
+--------+----
+ 管理   |  1
+ 组件   |  2
+ 通信   |  1
+(3 rows)
+
+            tsv_blank_stripped             
+-------------------------------------------
+ '末尾':8 '第一行':1 '第三行':5 '第二行':3
+(1 row)
+
+ lexeme 
+--------
+  
+(1 row)
+
+
+==== 7d. 应用侧剔除标识符后再送入 jieba：剔除标识符的文本分词结果 ====
+                       tsv_after_strip_identifiers                       
+-------------------------------------------------------------------------
+ ' ':5,6,7,8,12,13 '中':3 '使用':4 '引用':11 '组件':2 '绑定':9 '路径':14
+(1 row)
+
+     input      |       tsv       
+----------------+-----------------
+ V-Model (大写) | 'model':3 'v':1
+(1 row)
+
+     input      |     tsv     
+----------------+-------------
+ v-model (小写) | 'v-model':1
+(1 row)
+
+                 input                 |                          tsv_underscore                           
+---------------------------------------+-------------------------------------------------------------------
+ use_state my_var_name MAX_RETRY_COUNT | ' ':4,10 'count':15 'max':11 'retry':13 'state':3 'use':1 'var':7
+(1 row)
+
+ alias | token | lexemes 
+-------+-------+---------
+ eng   | use   | {use}
+ x     | _     | {}
+ eng   | state | {state}
+ x     |       | {" "}
+ eng   | MAX   | {max}
+ x     | _     | {}
+ eng   | RETRY | {retry}
+ x     | _     | {}
+ eng   | COUNT | {count}
+(9 rows)
+
+
+==== 8. hnsw 索引可建性（临时表 + vector(1024)，结束后清理）====
+CREATE TABLE
+INSERT 0 200
+ inserted_rows 
+---------------
+           200
+(1 row)
+
+CREATE INDEX
+    indexname    |                                                            indexdef                                                            
+-----------------+--------------------------------------------------------------------------------------------------------------------------------
+ probe_hnsw_idx  | CREATE INDEX probe_hnsw_idx ON pg_temp.probe_hnsw USING hnsw (embedding vector_cosine_ops) WITH (m='16', ef_construction='64')
+ probe_hnsw_pkey | CREATE UNIQUE INDEX probe_hnsw_pkey ON pg_temp.probe_hnsw USING btree (id)
+(2 rows)
+
+SET
+ id  |  sim   
+-----+--------
+   1 | 1.0000
+ 102 | 1.0000
+  14 | 0.9857
+(3 rows)
+
+RESET
+
+==== 9. 清理 ====
+DROP INDEX
+DROP TABLE
+ leftover_probe_tables 
+-----------------------
+                     0
+(1 row)
+
+
+==== 探测结束 ====
+
+==== 结论（任务 1.4，风险 R2；由人工依据以上输出撰写，重新运行脚本会覆盖本文件，需重新追加本段）====
+
+环境：PostgreSQL 17.11、pg_jieba 1.1.1、pgvector 0.8.7；探测临时表已清理（leftover_probe_tables = 0）。
+
+一、探测结果摘要
+1. 中文分词正常：'知识库'、'数据库'、'向量'、'检索'、'组件' 等均成词；中文停用字（的、在、与 等）被丢弃，单字（如 '中'、'做'、'主'）会保留。
+2. 统一小写：成立。含大写的混合输入产出的词项全部为小写（all_lexemes_lowercase = t）。
+3. 驼峰标识符：defineProps -> 'defineprops'、ipcRenderer -> 'ipcrenderer'，整词保留并转小写（设计假设成立）。
+4. 带连字符：
+   - 词典内（v-model、v-if、v-for、v-bind、v-slot 等）整词保留：'v-model'。jieba_user.dict 生效。
+   - 词典内但大小写不同（V-Model）被拆为 'v' 与 'model'：词典区分大小写。
+   - 词典外（v-foo-bar、my-component）被拆分且丢失部分片段：v-foo-bar -> 'v','foo'；my-component -> 'component'（'my'、'bar' 作为英文停用词被丢弃）。
+   结论：带连字符标识符会被拆分，词典只能覆盖有限的常见词，必须采用设计中的"应用侧标识符词项"。
+5. 带点：a.b.c -> 'b','c'（'a' 被丢弃，点号被丢弃），被拆分，且无词典可救，必须由应用侧词项承担。
+6. 下划线（与设计假设不符）：use_state -> 'use','state'；MAX_RETRY_COUNT -> 'max','retry','count'；my_var_name -> 'var'。下划线被当作分隔符，不会整词保留。设计中"驼峰与下划线标识符由 jieba 的 eng 词元保留整词"只对驼峰成立，下划线不成立。
+7. 空白词项污染：jiebacfg 会把空格、换行、制表符及其连续序列产出为词项（如 ' '，且连续空白会合成一个词项）。若不处理，这些词项会进入 tsv、doc_len 与 bm25_term_stats，使 df 极高、doc_len 被虚增。ts_delete(tsv, 纯空白词项数组) 可以干净剔除，已验证。
+8. 查询侧：to_tsquery('simple', $$'v-model'$$) 会经解析器把 'v-model' 展开为 'v-model' <-> 'v' <-> 'model'，对只含 'v-model' 词项的 tsvector 匹配失败（hyphen_term_match = f）。而设计 SQL 使用的 $5::tsquery 直接类型转换不经过解析器，'v-model'、'a.b.c'、'my-component' & 'v-foo-bar' 均能与应用侧拼接的 tsvector 字面量正确匹配（7b 全部为 t）。
+9. 应用侧 tsvector 字面量拼接（to_tsvector('jiebacfg', ...) || '...'::tsvector）可行，合并后 cardinality(positions) 可作为 tf。
+10. hnsw：在临时表 vector(1024) 列上 CREATE INDEX ... USING hnsw (embedding vector_cosine_ops) WITH (m=16, ef_construction=64) 成功；SET hnsw.ef_search 与 <=> 排序查询正常。
+
+二、对 retrieval/tokens.py（任务 3.3、8.6）及迁移 SQL 的处理要求（均在设计内手段范围内，无需更换方案）
+1. 采用应用侧标识符词项，保持设计的两层保护不变。
+2. 标识符正则需把下划线标识符也纳入。设计正则 \b[A-Za-z][A-Za-z0-9_]*(?:[-.][A-Za-z0-9_]+)+\b 要求至少含一个 '-' 或 '.'，不能覆盖 use_state 这类纯下划线标识符。建议改为：
+       \b[A-Za-z][A-Za-z0-9]*(?:[-._][A-Za-z0-9]+)+\b
+   （总长至少 4，提取后转小写；同时覆盖 '-'、'.'、'_' 及其混合形式。前导下划线如 __init__ 不在覆盖范围内，可按需另行处理。）
+   驼峰标识符（无分隔符）仍依赖 jieba 的 eng 词元，不进入应用侧正则。
+3. 从送入 jieba 的文本中剔除已提取的标识符时，用单个空格替换，不要直接拼接相邻文本；文档侧与查询侧使用同一提取函数，保证词项一致。
+4. tsquery 文本必须通过 $5::tsquery（类型转换）使用，不得改用 to_tsquery/plainto_tsquery 处理应用侧词项；每个词项以单引号包裹，并转义其中的单引号与反斜杠。中文与驼峰词项同样以这种带引号形式拼入。
+5. 迁移与触发器（任务 2.x）：建立 tsv 时需剔除纯空白词项，例如
+       ts_delete(v, ARRAY(SELECT lexeme FROM unnest(v) WHERE lexeme ~ '^\s+$'))
+   并保证 doc_len、bm25_term_stats 基于剔除后的 tsv 计算；rebuild_bm25_stats() 同理。
+6. 查询词项（$1 数组）应与 tsv 词项使用同一规范化：小写；jieba 会丢弃英文停用词与单字母词，查询侧经 jieba 得到的词项天然一致，应用侧标识符词项直接小写即可。
+7. jieba_user.dict 仅作补充：对小写常见标识符有效，对大写变体无效，不能替代应用侧词项。
+
+三、是否出现无法用设计内手段解决的行为差异：否。以上差异（连字符 / 点 / 下划线拆分、空白词项）均可通过设计既定的"应用侧标识符词项"与 tsv 构建时的剔除处理解决，因此不需要停止或更换方案。需要同步修订设计文档中"下划线由 jieba 保留整词"的表述与标识符正则，建议由用户确认后更新 design.md。

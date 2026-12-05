@@ -1,0 +1,15 @@
+v-model 1000 eng
+v-if 1000 eng
+v-for 1000 eng
+v-bind 1000 eng
+v-on 1000 eng
+v-show 1000 eng
+v-slot 1000 eng
+defineProps 1000 eng
+defineEmits 1000 eng
+defineExpose 1000 eng
+ipcRenderer 1000 eng
+ipcMain 1000 eng
+contextBridge 1000 eng
+BrowserWindow 1000 eng
+LangGraph 1000 eng

@@ -1,0 +1,26 @@
+# docker/docker-compose.yml
+name: idol0
+services:
+  db:
+    build:
+      context: .
+      dockerfile: Dockerfile.postgres
+    image: idol0-postgres:pg17
+    container_name: idol0-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: idol0
+      POSTGRES_DB: idol0
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing}
+    ports:
+      - "127.0.0.1:54329:5432"        # 仅本机，避开本机可能存在的 5432
+    volumes:
+      - idol0_pgdata:/var/lib/postgresql/data
+    shm_size: "256mb"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U idol0 -d idol0"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  idol0_pgdata:

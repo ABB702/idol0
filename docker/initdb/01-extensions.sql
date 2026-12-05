@@ -1,0 +1,3 @@
+-- 仅在数据卷首次初始化时执行
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS pg_jieba;
