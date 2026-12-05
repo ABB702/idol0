@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>FastAPI 入门指南 - 示例技术博客</title>
+  <meta name="author" content="张三">
+  <meta property="article:published_time" content="2024-03-05T08:30:00+08:00">
+  <style>.hl { color: red }</style>
+  <script>var tracker = "TRACKER_SCRIPT";</script>
+</head>
+<body>
+  <header>
+    <nav class="top-nav">
+      <ul><li><a href="/">NAV_HOME</a></li><li><a href="/archive">NAV_ARCHIVE</a></li></ul>
+    </nav>
+  </header>
+  <div class="breadcrumb">BREADCRUMB_TEXT &gt; 后端 &gt; FastAPI</div>
+  <aside class="sidebar"><h3>SIDEBAR_TITLE</h3><p>SIDEBAR_BODY</p></aside>
+  <div class="adsbygoogle">ADVERT_TEXT</div>
+
+  <article>
+    <h1>FastAPI 入门指南</h1>
+    <p>FastAPI 是一个现代、高性能的 Python Web 框架，基于类型提示构建接口。本文介绍<strong>安装</strong>、路由定义与<a href="https://example.com/pydantic">数据校验</a>的基本用法，帮助你在十分钟内跑通第一个服务。</p>
+
+    <h2>安装</h2>
+    <ol>
+      <li>创建虚拟环境
+        <ul>
+          <li>推荐使用 venv</li>
+          <li>也可以使用 uv</li>
+        </ul>
+      </li>
+      <li>安装依赖</li>
+    </ol>
+    <pre><code class="language-bash">pip install fastapi uvicorn</code></pre>
+
+    <h2>第一个接口</h2>
+    <p>下面的例子定义了一个带路径参数的接口，注意缩进与空行都会被原样保留。</p>
+    <pre><code class="language-python">from fastapi import FastAPI
+
+app = FastAPI()
+
+
+@app.get("/items/{item_id}")
+def read_item(item_id: int):
+    if item_id &lt; 0:
+        return {"error": "negative"}
+    return {"id": item_id}
+</code></pre>
+
+    <h2>状态码对照</h2>
+    <table>
+      <thead><tr><th>状态码</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td>200</td><td>请求成功</td></tr>
+        <tr><td>404</td><td>资源 <code>不存在</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="ad-banner">INLINE_AD_TEXT</div>
+    <div class="comment-list"><p>COMMENT_INSIDE_ARTICLE</p></div>
+  </article>
+
+  <section id="comments">
+    <h3>COMMENTS_TITLE</h3>
+    <p>COMMENT_BODY_TEXT</p>
+  </section>
+  <footer><p>FOOTER_COPYRIGHT</p></footer>
+</body>
+</html>

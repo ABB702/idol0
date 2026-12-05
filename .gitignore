@@ -1,0 +1,11 @@
+models/
+docker/.env
+*.part
+logs/
+node_modules/
+.venv/
+__pycache__/
+dist/
+.hypothesis/
+.pytest_cache/
+.tsbuild/

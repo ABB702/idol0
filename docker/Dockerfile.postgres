@@ -1,0 +1,23 @@
+# docker/Dockerfile.postgres
+FROM pgvector/pgvector:pg17
+
+# PG_JIEBA_REF 固定为经验证的提交，避免上游漂移
+ARG PG_JIEBA_REF=d0ffac8028328b2566a889ff4db3d74ba63d1b42
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends build-essential cmake git ca-certificates postgresql-server-dev-17 \
+ && git clone https://github.com/jaiminpan/pg_jieba.git /tmp/pg_jieba \
+ && cd /tmp/pg_jieba \
+ && git checkout ${PG_JIEBA_REF} \
+ && git submodule update --init --recursive \
+ && mkdir build && cd build \
+ && cmake -DPostgreSQL_TYPE_INCLUDE_DIR=/usr/include/postgresql/17/server .. \
+ && make -j"$(nproc)" \
+ && make install \
+ && cd / && rm -rf /tmp/pg_jieba \
+ && apt-get purge -y build-essential cmake git postgresql-server-dev-17 \
+ && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
+
+# 自定义词典（pg_jieba 从 tsearch_data 目录读取 jieba_user.dict）
+COPY jieba/jieba_user.dict /usr/share/postgresql/17/tsearch_data/jieba_user.dict
+COPY initdb/ /docker-entrypoint-initdb.d/

@@ -1,0 +1,2 @@
+# 评测提示词模板必须与 启动材料/评价模型提示词.txt 逐字节一致，禁止 git 做换行转换
+evaluation_prompt.txt -text

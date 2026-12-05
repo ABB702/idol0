@@ -1,0 +1,19 @@
+{
+  "name": "idol0",
+  "private": true,
+  "version": "0.1.0",
+  "description": "idol0 自我学习知识库 Agent 桌面应用（monorepo 脚本聚合）",
+  "scripts": {
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:electron": "npm --prefix electron run build && npm --prefix electron run start",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:electron": "npm --prefix electron run build",
+    "build": "npm run build:frontend && npm run build:electron",
+    "test:frontend": "npm --prefix frontend run test:run",
+    "test:electron": "npm --prefix electron run test:run",
+    "test": "npm run test:electron"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1"
+  }
+}
